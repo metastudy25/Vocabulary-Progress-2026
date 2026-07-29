@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>단어암기 진도표 (영단어·국어어휘 / 6칸)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 7mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Malgun Gothic", "맑은 고딕", Arial, sans-serif;
+    color: #111;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 3mm 4mm;
+    width: 100%;
+    height: 283mm; /* A4 297mm - margin 7mm*2 */
+  }
+
+  .card {
+    border: 1.2px solid #111;
+    padding: 2mm 2.3mm;
+    display: flex;
+    flex-direction: column;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+
+  /* ===== 타이틀 ===== */
+  .card .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid #111;
+    padding-bottom: 1mm;
+    margin-bottom: 1.2mm;
+  }
+  .card .title-row h1 {
+    font-size: 9.8px;
+    letter-spacing: 0.5px;
+    margin: 0;
+  }
+  .card .title-row .period {
+    font-size: 6.6px;
+    color: #444;
+    white-space: nowrap;
+  }
+
+  /* ===== 정보 입력란 ===== */
+  .info-row {
+    display: flex;
+    border: 1px solid #333;
+    margin-bottom: 1.2mm;
+    font-size: 6.6px;
+  }
+  .info-row .cell {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0.7mm 1mm;
+    border-right: 1px solid #333;
+    white-space: nowrap;
+  }
+  .info-row .cell:last-child { border-right: none; flex: 1.3; }
+  .info-row .label {
+    font-weight: bold;
+    margin-right: 1mm;
+  }
+  .info-row .fill-line {
+    flex: 1;
+    border-bottom: 1px solid #333;
+    height: 2.8mm;
+  }
+
+  /* ===== 범례 ===== */
+  .legend-row {
+    font-size: 6px;
+    color: #555;
+    margin-bottom: 0.8mm;
+  }
+  .legend-row b { color: #111; }
+
+  /* ===== 달력 표 ===== */
+  table.cal {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    flex: 1;
+  }
+  table.cal th {
+    border: 1px solid #333;
+    font-size: 6.4px;
+    font-weight: bold;
+    padding: 0.5mm 0;
+    text-align: center;
+  }
+  table.cal th.sun { color: #b02a2a; }
+  table.cal th.sat { color: #2a4fb0; }
+
+  table.cal td {
+    border: 1px solid #777;
+    text-align: center;
+    vertical-align: top;
+    padding: 0.8mm 0.8mm;
+  }
+  .d {
+    font-size: 6.4px;
+    font-weight: bold;
+    color: #222;
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 1.6mm;
+  }
+  .g {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    width: 78%;
+    margin: 0 auto 1.6mm auto;
+    border-bottom: 1px solid #bbb;
+    padding: 0 0.5mm 0.4mm 0.5mm;
+    font-size: 5.6px;
+    color: #999;
+    line-height: 1.5;
+  }
+  .g:last-child { margin-bottom: 0; }
+  .g .tag {
+    font-weight: bold;
+    color: #333;
+    margin-right: 0.8mm;
+    flex-shrink: 0;
+  }
+  .g.eng .tag { color: #2a4fb0; }
+  .g.kor .tag { color: #a0522d; }
+
+  .card .foot {
+    margin-top: 1mm;
+    font-size: 5.6px;
+    color: #666;
+    display: flex;
+    justify-content: space-between;
+  }
+  .card .foot .box {
+    display: inline-block;
+    width: 1.8mm;
+    height: 1.8mm;
+    border: 1px solid #666;
+    margin-right: 0.7mm;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="page"></div>
+
+<script>
+const weeks = [
+  ["7/26","7/27","7/28","7/29","7/30","7/31","8/1"],
+  ["8/2","8/3","8/4","8/5","8/6","8/7","8/8"],
+  ["8/9","8/10","8/11","8/12","8/13","8/14","8/15"],
+  ["8/16","8/17","8/18","8/19","8/20","8/21","8/22"]
+];
+const days = [
+  {n:"일", cls:"sun"}, {n:"월", cls:""}, {n:"화", cls:""}, {n:"수", cls:""},
+  {n:"목", cls:""}, {n:"금", cls:""}, {n:"토", cls:"sat"}
+];
+
+function buildCard() {
+  let table = '<table class="cal"><thead><tr>';
+  days.forEach(d => { table += `<th class="${d.cls}">${d.n}</th>`; });
+  table += '</tr></thead><tbody>';
+  weeks.forEach(week => {
+    table += '<tr>';
+    week.forEach(date => {
+      table += `<td>
+        <div class="d">${date}</div>
+        <div class="g eng"><span class="tag">영</span>～</div>
+        <div class="g kor"><span class="tag">국</span>～</div>
+      </td>`;
+    });
+    table += '</tr>';
+  });
+  table += '</tbody></table>';
+
+  return `
+    <div class="card">
+      <div class="title-row">
+        <h1>단어암기 진도표</h1>
+        <span class="period">2026.7.26(일)~8.22(토) · 4주</span>
+      </div>
+      <div class="info-row">
+        <div class="cell"><span class="label">좌석</span><span class="fill-line"></span></div>
+        <div class="cell"><span class="label">이름</span><span class="fill-line"></span></div>
+        <div class="cell"><span class="label">교재명</span><span class="fill-line"></span></div>
+      </div>
+      <div class="legend-row"><b>영</b>=영단어 진도(강)&nbsp;&nbsp;<b>국</b>=국어어휘 진도(강)</div>
+      ${table}
+      <div class="foot">
+        <span><span class="box"></span>암기완료 <span class="box"></span>테스트완료</span>
+        <span>EDEN</span>
+      </div>
+    </div>
+  `;
+}
+
+const page = document.getElementById('page');
+for (let i = 0; i < 6; i++) {
+  page.insertAdjacentHTML('beforeend', buildCard());
+}
+</script>
+
+</body>
+</html>
